@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Figure Photo Gallery — Transformers Archive</title>
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <style>
+    .figure-banner {
+      background: var(--bg-panel, #1a1f29);
+      border: 1px solid var(--border-metal, #475569);
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .banner-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .banner-cover {
+      width: 85px;
+      height: 85px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border-metal, #475569);
+    }
+    .photo-tile {
+      background: var(--bg-panel, #1a1f29);
+      border: 1px solid var(--border-metal, #475569);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .photo-tile img {
+      width: 100%;
+      height: 320px;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-caption {
+      padding: 0.6rem 0.9rem;
+      font-size: 0.85rem;
+      color: var(--text-muted, #94a3b8);
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>Transformers Collection Archive</h1>
+    <nav>
+      <a href="hotel.html">&larr; Back to Showcase</a>
+      <a href="admin.html">Admin Portal</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div id="figureHeader" class="figure-banner">
+      <div class="banner-left">
+        <img id="figCoverImg" class="banner-cover" alt="Title Image" style="display: none;">
+        <div>
+          <h2 id="figTitle">Loading Figure...</h2>
+          <p id="figMeta" class="meta-text"></p>
+        </div>
+      </div>
+      <div style="display: flex; gap: 0.75rem; align-items: center;">
+        <span id="figBadge" class="badge"></span>
+        <!-- <a id="rawJsonLink" class="wiki-link" href="#" target="_blank" rel="noopener">Open Raw JSON &rarr;</a> -->
+      </div>
+    </div>
+
+    <!-- Only the JSON Gallery Photos render here -->
+    <div id="photoGallery" class="card-grid"></div>
+  </main>
+
+  <script>
+    const FALLBACK_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='240'><rect width='100%' height='100%' fill='%230d0f12'/><text x='50%' y='50%' fill='%239aa5b1' font-family='sans-serif' font-size='14' text-anchor='middle'>Image Not Found</text></svg>";
+
+    async function loadFigureFromJson() {
+      const params = new URLSearchParams(window.location.search);
+      const jsonPath = params.get('json');
+      const gallery = document.getElementById('photoGallery');
+
+      if (!jsonPath) {
+        document.getElementById('figTitle').textContent = 'No JSON file specified';
+        return;
+      }
+
+      document.getElementById('rawJsonLink').href = jsonPath;
+
+      try {
+        const response = await fetch(jsonPath);
+        if (!response.ok) throw new Error('JSON file not found');
+        const data = await response.json();
+
+        document.title = `${data.title} — Photo Gallery`;
+        document.getElementById('figTitle').textContent = data.title || 'Unnamed Figure';
+        document.getElementById('figMeta').textContent =
+          `Series: ${data.series || 'G1'}  •  Alt Mode: ${data.altMode || 'Unknown'}`;
+
+        // Display Title / Cover Image in header banner if present
+        const coverImg = document.getElementById('figCoverImg');
+        if (data.coverImage) {
+          coverImg.src = data.coverImage;
+          coverImg.style.display = 'block';
+        }
+
+        const badge = document.getElementById('figBadge');
+        const faction = data.faction || 'Decepticon';
+        badge.textContent = faction;
+        badge.className = `badge ${faction}`;
+
+        // Render ONLY the JSON gallery photos array
+        const photos = Array.isArray(data.photos) ? data.photos : [];
+
+        if (photos.length === 0) {
+          gallery.innerHTML = '<p class="meta-text">No gallery photos uploaded to this JSON yet. Add some in the Admin Portal!</p>';
+          return;
+        }
+
+        gallery.innerHTML = '';
+        photos.forEach((src, index) => {
+          const tile = document.createElement('div');
+          tile.className = 'photo-tile';
+          tile.innerHTML = `
+            <a href="${src}" target="_blank" rel="noopener">
+              <img src="${src}" alt="${data.title} Gallery Photo ${index + 1}" onerror="this.src='${FALLBACK_IMG}'">
+            </a>
+            <div class="photo-caption">
+              <span>Gallery Photo #${index + 1}</span>
+              <span>Click image to enlarge</span>
+            </div>
+          `;
+          gallery.appendChild(tile);
+        });
+      } catch (err) {
+        document.getElementById('figTitle').textContent = 'Error loading figure JSON';
+        gallery.innerHTML = `<p class="meta-text">${err.message}</p>`;
+      }
+    }
+
+    loadFigureFromJson();
+  </script>
+
+</body>
+</html>

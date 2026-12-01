@@ -4,28 +4,64 @@
 <head>
   <meta charset="UTF-8">
   <title>Curator Portal — Transformers Archive</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="/assets/css/style.css">
   <style>
-    .file-upload-box {
+    .media-section {
       background-color: var(--bg-input);
       border: 1px dashed var(--border-metal);
-      padding: 0.6rem;
+      padding: 0.7rem;
       border-radius: 4px;
       font-size: 0.85rem;
       color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
     }
-    .file-upload-box label {
-      display: block;
-      margin-bottom: 0.35rem;
+    .media-section-title {
       color: var(--cybertron-accent);
       font-weight: bold;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      letter-spacing: 0.5px;
     }
-    .img-preview {
-      max-height: 90px;
-      margin-top: 0.5rem;
+    .preview-strip {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.25rem;
+    }
+    .preview-strip img {
+      height: 70px;
+      width: 70px;
+      object-fit: cover;
       border-radius: 4px;
       border: 1px solid var(--border-metal);
-      display: none;
+    }
+    .existing-photo-card {
+      position: relative;
+      display: inline-block;
+    }
+    .existing-photo-card button {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      background: #dc2626;
+      color: #fff;
+      border: none;
+      border-radius: 3px;
+      font-size: 0.7rem;
+      padding: 2px 5px;
+      cursor: pointer;
+    }
+    .inline-check {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: #f87171;
+      font-size: 0.82rem;
+    }
+    .inline-check input {
+      width: auto;
     }
   </style>
 </head>
@@ -56,16 +92,18 @@
       <table>
         <thead>
           <tr>
-            <th>Name</th>
+            <th>Title / Name</th>
             <th>Faction</th>
             <th>Series</th>
-            <th>Alt Mode</th>
+            <th>Title Img</th>
+            <th>JSON Photos</th>
+            <th>JSON Gallery</th>
             <th>Database ID</th>
             <th>Quick Action</th>
           </tr>
         </thead>
         <tbody id="inventoryBody">
-          <tr><td colspan="6">Loading records...</td></tr>
+          <tr><td colspan="8">Loading records...</td></tr>
         </tbody>
       </table>
     </div>
@@ -77,7 +115,7 @@
       <div class="panel" id="iss11">
         <h2>Add New Figure (Create)</h2>
         <div class="form-group">
-          <input id="createName" placeholder="Character Name (e.g., Optimus Prime)">
+          <input id="createName" placeholder="Figure Title / Name (e.g., Optimus Prime)">
           <select id="createFaction">
             <option value="Autobot">Autobot</option>
             <option value="Decepticon">Decepticon</option>
@@ -87,13 +125,22 @@
           <input id="createSeries" placeholder="Series / Era (e.g., G1, Beast Wars, Legacy)">
           <input id="createAltMode" placeholder="Alt Mode (e.g., Semi-Truck, Fighter Jet)">
 
-          <!-- File Picker OR Image URL -->
-          <div class="file-upload-box">
-            <label for="createFile">Upload Photo from Device:</label>
-            <input type="file" id="createFile" accept="image/*">
-            <img id="createPreview" class="img-preview" alt="Preview">
+          <!-- 1. Separate Title / Cover Image Input -->
+          <div class="media-section">
+            <span class="media-section-title">1. Title / Cover Image (Card Thumbnail)</span>
+            <input type="file" id="createCoverFile" accept="image/*">
+            <div id="createCoverPreview" class="preview-strip"></div>
+            <input id="createCoverUrl" placeholder="OR paste Title Image URL">
           </div>
-          <input id="createImage" placeholder="OR paste a Photo URL / path">
+
+          <!-- 2. Separate JSON Gallery Photos Input -->
+          <div class="media-section">
+            <span class="media-section-title">2. JSON Gallery Photos (Multiple)</span>
+            <input type="file" id="createGalleryFiles" accept="image/*" multiple>
+            <div id="createGalleryPreview" class="preview-strip"></div>
+            <input id="createGalleryUrl" placeholder="OR paste a JSON Photo URL">
+          </div>
+
           <input id="createWiki" placeholder="TFWiki Link (optional)">
         </div>
         <button id="createItem" class="primary">Upload Figure to Archive</button>
@@ -102,10 +149,10 @@
 
       <!-- UPDATE (iss12) -->
       <div class="panel" id="iss12">
-        <h2>Edit Figure (Update)</h2>
+        <h2>Edit Title, Cover & JSON Photos (Update)</h2>
         <div class="form-group">
           <input id="updatedId" placeholder="Enter or Select Figure ID">
-          <input id="newName" placeholder="Update Name (leave blank to keep)">
+          <input id="newName" placeholder="Change Figure Title / Name (renames JSON too)">
           <select id="newFaction">
             <option value="">-- Keep Current Faction --</option>
             <option value="Autobot">Autobot</option>
@@ -116,26 +163,45 @@
           <input id="newSeries" placeholder="Update Series / Era">
           <input id="newAltMode" placeholder="Update Alt Mode">
 
-          <!-- File Picker OR Image URL -->
-          <div class="file-upload-box">
-            <label for="updateFile">Upload New Photo from Device:</label>
-            <input type="file" id="updateFile" accept="image/*">
-            <img id="updatePreview" class="img-preview" alt="Preview">
+          <!-- 1. Manage Title / Cover Image Independently -->
+          <div class="media-section">
+            <span class="media-section-title">1. Title / Cover Image</span>
+            <div id="existingCoverStrip" class="preview-strip">
+              <span class="meta-text">Select a figure to view its Title Image.</span>
+            </div>
+            <label class="inline-check">
+              <input type="checkbox" id="removeCoverCheck">
+              Delete / Remove Title Image
+            </label>
+            <input type="file" id="updateCoverFile" accept="image/*">
+            <div id="updateCoverPreview" class="preview-strip"></div>
+            <input id="updateCoverUrl" placeholder="OR paste replacement Title Image URL">
           </div>
-          <input id="newImage" placeholder="OR paste new Photo URL">
+
+          <!-- 2. Manage JSON Gallery Photos Independently -->
+          <div class="media-section">
+            <span class="media-section-title">2. JSON Gallery Photos (Click X to Delete)</span>
+            <div id="existingPhotosStrip" class="preview-strip">
+              <span class="meta-text">Select a figure to manage its JSON photos.</span>
+            </div>
+            <input type="file" id="updateGalleryFiles" accept="image/*" multiple>
+            <div id="updateGalleryPreview" class="preview-strip"></div>
+            <input id="updateGalleryUrl" placeholder="OR paste another JSON Photo URL to add">
+          </div>
+
           <input id="newWiki" placeholder="Update TFWiki Link">
         </div>
-        <button id="updateDecData" class="primary">Update Figure Data</button>
+        <button id="updateDecData" class="primary">Save Changes</button>
         <pre id="output12" class="status-box">Ready to update...</pre>
       </div>
 
-      <!-- DELETE (iss13 / iss20) -->
+      <!-- DELETE (iss20) -->
       <div class="panel" id="iss20">
         <h2>Remove Figure (Delete)</h2>
         <div class="form-group">
           <input id="deleteId" placeholder="Enter or Select Figure ID">
         </div>
-        <button id="deleteItem" class="danger">Delete Figure Record</button>
+        <button id="deleteItem" class="danger">Delete Figure, Photos & JSON</button>
         <pre id="output13" class="status-box">Ready to delete...</pre>
       </div>
 
@@ -143,84 +209,182 @@
   </main>
 
   <script>
-    let createBase64Image = "";
-    let updateBase64Image = "";
+    let adminItems = [];
+    let createCoverBase64 = "";
+    let createGalleryBase64List = [];
+    let updateCoverBase64 = "";
+    let updateGalleryBase64List = [];
 
-    // Convert any selected image file into a Base64 string
-    function setupFileReader(fileInputId, previewImgId, callback) {
-      document.querySelector(fileInputId).addEventListener('change', function (e) {
-        const file = e.target.files[0];
-        const preview = document.querySelector(previewImgId);
-
-        if (!file) {
-          preview.style.display = 'none';
-          callback("");
-          return;
-        }
-
+    function readFilesAsBase64(fileList) {
+      const files = Array.from(fileList || []);
+      return Promise.all(files.map(file => new Promise((resolve) => {
         const reader = new FileReader();
-        reader.onload = function (event) {
-          const base64String = event.target.result;
-          preview.src = base64String;
-          preview.style.display = 'block';
-          callback(base64String);
-        };
+        reader.onload = (e) => resolve(e.target.result);
         reader.readAsDataURL(file);
+      })));
+    }
+
+    // Single file picker setup (for Title / Cover Image)
+    function setupSingleFilePicker(inputId, stripId, setter) {
+      document.querySelector(inputId).addEventListener('change', async function (e) {
+        const base64Array = await readFilesAsBase64(e.target.files);
+        const singleData = base64Array[0] || "";
+        setter(singleData);
+
+        const strip = document.querySelector(stripId);
+        strip.innerHTML = '';
+        if (singleData) {
+          const img = document.createElement('img');
+          img.src = singleData;
+          strip.appendChild(img);
+        }
       });
     }
 
-    setupFileReader('#createFile', '#createPreview', (data) => { createBase64Image = data; });
-    setupFileReader('#updateFile', '#updatePreview', (data) => { updateBase64Image = data; });
+    // Multi-file picker setup (for JSON Gallery Photos)
+    function setupMultiFilePicker(inputId, stripId, setter) {
+      document.querySelector(inputId).addEventListener('change', async function (e) {
+        const base64Array = await readFilesAsBase64(e.target.files);
+        setter(base64Array);
 
-    // Load Inventory Table and allow one-click ID autofill
+        const strip = document.querySelector(stripId);
+        strip.innerHTML = '';
+        base64Array.forEach(src => {
+          const img = document.createElement('img');
+          img.src = src;
+          strip.appendChild(img);
+        });
+      });
+    }
+
+    setupSingleFilePicker('#createCoverFile', '#createCoverPreview', (val) => { createCoverBase64 = val; });
+    setupMultiFilePicker('#createGalleryFiles', '#createGalleryPreview', (arr) => { createGalleryBase64List = arr; });
+    setupSingleFilePicker('#updateCoverFile', '#updateCoverPreview', (val) => { updateCoverBase64 = val; });
+    setupMultiFilePicker('#updateGalleryFiles', '#updateGalleryPreview', (arr) => { updateGalleryBase64List = arr; });
+
     async function loadInventoryTable() {
       const response = await fetch('/api/items');
-      const items = await response.json();
+      adminItems = await response.json();
       const tbody = document.querySelector('#inventoryBody');
       tbody.innerHTML = '';
 
-      items.forEach(item => {
+      adminItems.forEach(item => {
         const tr = document.createElement('tr');
+        const hasCover = item.image && item.image.trim() !== '' ? 'Yes' : 'None';
+        const galleryCount = Array.isArray(item.photos) ? item.photos.length : 0;
+        const galleryCell = item.jsonLink
+          ? `<a href="figure.html?json=${encodeURIComponent(item.jsonLink)}" target="_blank" rel="noopener">View Images</a>`
+          : '-';
+
         tr.innerHTML = `
           <td><strong>${item.name || 'Blank'}</strong></td>
           <td>${item.faction || 'Decepticon'}</td>
-          <td>${item.series || 'G1'}</td>
-          <td>${item.altMode || '-'}</td>
+          <td>${item.series || item.era || 'G1'}</td>
+          <td>${hasCover}</td>
+          <td>${galleryCount}</td>
+          <td>${galleryCell}</td>
           <td><code>${item._id}</code></td>
-          <td>
-            <button onclick="selectId('${item._id}', '${item.name || ''}')">Select ID</button>
-          </td>
+          <td><button type="button" class="select-row-btn">Select ID</button></td>
         `;
+
+        tr.querySelector('.select-row-btn').addEventListener('click', () => selectFigure(item._id));
         tbody.appendChild(tr);
+      });
+
+      const activeId = document.querySelector('#updatedId').value.trim();
+      if (activeId) renderExistingMedia(activeId);
+    }
+
+    function renderExistingMedia(id) {
+      const item = adminItems.find(i => i._id === id);
+      const coverStrip = document.querySelector('#existingCoverStrip');
+      const photosStrip = document.querySelector('#existingPhotosStrip');
+      coverStrip.innerHTML = '';
+      photosStrip.innerHTML = '';
+
+      if (!item) return;
+
+      // 1. Render current Title / Cover Image
+      if (item.image && item.image.trim() !== '') {
+        const img = document.createElement('img');
+        img.src = item.image;
+        img.alt = 'Current Title Image';
+        coverStrip.appendChild(img);
+      } else {
+        coverStrip.innerHTML = '<span class="meta-text">No Title Image set.</span>';
+      }
+
+      // 2. Render current JSON Gallery Photos with individual delete buttons
+      const photos = Array.isArray(item.photos) ? item.photos : [];
+      if (photos.length === 0) {
+        photosStrip.innerHTML = '<span class="meta-text">No JSON gallery photos yet.</span>';
+        return;
+      }
+
+      photos.forEach(photoUrl => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'existing-photo-card';
+
+        const img = document.createElement('img');
+        img.src = photoUrl;
+        img.alt = 'JSON Gallery Photo';
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.title = 'Delete Photo from JSON';
+        delBtn.textContent = 'X';
+        delBtn.addEventListener('click', () => deleteSingleGalleryPhoto(id, photoUrl));
+
+        wrapper.appendChild(img);
+        wrapper.appendChild(delBtn);
+        photosStrip.appendChild(wrapper);
       });
     }
 
-    function selectId(id, name) {
+    function selectFigure(id) {
+      const item = adminItems.find(i => i._id === id);
+      const name = item ? item.name : id;
       document.querySelector('#updatedId').value = id;
       document.querySelector('#deleteId').value = id;
       document.querySelector('#output12').textContent = `Selected ${name} (${id}) for editing.`;
       document.querySelector('#output13').textContent = `Selected ${name} (${id}) for deletion.`;
+      renderExistingMedia(id);
     }
 
-    // Seed Database (iss07)
+    async function deleteSingleGalleryPhoto(id, photoUrl) {
+      const response = await fetch(`/api/items/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ deletePhotoUrl: photoUrl })
+      });
+      const data = await response.json();
+      document.querySelector('#output12').textContent = JSON.stringify(data, null, 2);
+      loadInventoryTable();
+    }
+
     document.querySelector('#seedBtn').addEventListener('click', async () => {
       const response = await fetch('/api/dev/seed', { method: 'POST' });
       await response.json();
-      document.querySelector('#message07').textContent = 'Starter collection data seeded!';
+      document.querySelector('#message07').textContent = 'Starter collection data and JSON files seeded!';
       loadInventoryTable();
     });
 
-    // Create Figure (iss11) — prioritizes uploaded file over URL text box
+    // CREATE: Sends image (Title Image) and photos (JSON Gallery) separately
     document.querySelector('#createItem').addEventListener('click', async () => {
-      const chosenImage = createBase64Image || document.querySelector('#createImage').value.trim();
+      const coverImage = createCoverBase64 || document.querySelector('#createCoverUrl').value.trim();
+
+      const galleryPhotos = [...createGalleryBase64List];
+      const galleryUrlInput = document.querySelector('#createGalleryUrl').value.trim();
+      if (galleryUrlInput) galleryPhotos.push(galleryUrlInput);
 
       const newItem = {
-        name: document.querySelector('#createName').value || 'Unnamed Transformer',
+        name: document.querySelector('#createName').value.trim() || 'Unnamed Transformer',
         faction: document.querySelector('#createFaction').value,
-        series: document.querySelector('#createSeries').value || 'G1',
-        altMode: document.querySelector('#createAltMode').value || 'Unknown',
-        image: chosenImage,
-        wikiLink: document.querySelector('#createWiki').value
+        series: document.querySelector('#createSeries').value.trim() || 'G1',
+        altMode: document.querySelector('#createAltMode').value.trim() || 'Unknown',
+        image: coverImage,
+        photos: galleryPhotos,
+        wikiLink: document.querySelector('#createWiki').value.trim()
       };
 
       const response = await fetch('/api/items', {
@@ -232,14 +396,19 @@
       const data = await response.json();
       document.querySelector('#output11').textContent = JSON.stringify(data, null, 2);
 
-      // Reset file input after upload
-      document.querySelector('#createFile').value = '';
-      document.querySelector('#createPreview').style.display = 'none';
-      createBase64Image = '';
+      // Reset create inputs
+      document.querySelector('#createCoverFile').value = '';
+      document.querySelector('#createCoverPreview').innerHTML = '';
+      document.querySelector('#createCoverUrl').value = '';
+      document.querySelector('#createGalleryFiles').value = '';
+      document.querySelector('#createGalleryPreview').innerHTML = '';
+      document.querySelector('#createGalleryUrl').value = '';
+      createCoverBase64 = '';
+      createGalleryBase64List = [];
       loadInventoryTable();
     });
 
-    // Update Figure (iss12)
+    // UPDATE: Updates Title Image and JSON Gallery Photos independently
     document.querySelector('#updateDecData').addEventListener('click', async () => {
       const id = document.querySelector('#updatedId').value.trim();
       if (!id) {
@@ -252,15 +421,30 @@
       const factionVal = document.querySelector('#newFaction').value;
       const seriesVal = document.querySelector('#newSeries').value.trim();
       const altVal = document.querySelector('#newAltMode').value.trim();
-      const chosenImage = updateBase64Image || document.querySelector('#newImage').value.trim();
       const wikiVal = document.querySelector('#newWiki').value.trim();
+
+      const removeCover = document.querySelector('#removeCoverCheck').checked;
+      const replacementCover = updateCoverBase64 || document.querySelector('#updateCoverUrl').value.trim();
+
+      const additionalGalleryPhotos = [...updateGalleryBase64List];
+      const galleryUrlInput = document.querySelector('#updateGalleryUrl').value.trim();
+      if (galleryUrlInput) additionalGalleryPhotos.push(galleryUrlInput);
 
       if (nameVal !== "") changes.name = nameVal;
       if (factionVal !== "") changes.faction = factionVal;
       if (seriesVal !== "") changes.series = seriesVal;
       if (altVal !== "") changes.altMode = altVal;
-      if (chosenImage !== "") changes.image = chosenImage;
       if (wikiVal !== "") changes.wikiLink = wikiVal;
+
+      if (removeCover) {
+        changes.removeCoverImage = true;
+      } else if (replacementCover !== "") {
+        changes.newCoverImage = replacementCover;
+      }
+
+      if (additionalGalleryPhotos.length > 0) {
+        changes.newPhotos = additionalGalleryPhotos;
+      }
 
       const response = await fetch(`/api/items/${id}`, {
         method: 'PATCH',
@@ -271,13 +455,19 @@
       const data = await response.json();
       document.querySelector('#output12').textContent = JSON.stringify(data, null, 2);
 
-      document.querySelector('#updateFile').value = '';
-      document.querySelector('#updatePreview').style.display = 'none';
-      updateBase64Image = '';
+      // Reset update file/url inputs
+      document.querySelector('#updateCoverFile').value = '';
+      document.querySelector('#updateCoverPreview').innerHTML = '';
+      document.querySelector('#updateCoverUrl').value = '';
+      document.querySelector('#removeCoverCheck').checked = false;
+      document.querySelector('#updateGalleryFiles').value = '';
+      document.querySelector('#updateGalleryPreview').innerHTML = '';
+      document.querySelector('#updateGalleryUrl').value = '';
+      updateCoverBase64 = '';
+      updateGalleryBase64List = [];
       loadInventoryTable();
     });
 
-    // Delete Figure (iss20)
     document.querySelector('#deleteItem').addEventListener('click', async () => {
       const id = document.querySelector('#deleteId').value.trim();
       if (!id) {
@@ -288,6 +478,8 @@
       const response = await fetch(`/api/items/${id}`, { method: 'DELETE' });
       const data = await response.json();
       document.querySelector('#output13').textContent = JSON.stringify(data, null, 2);
+      document.querySelector('#existingCoverStrip').innerHTML = '';
+      document.querySelector('#existingPhotosStrip').innerHTML = '';
       loadInventoryTable();
     });
 
