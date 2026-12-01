@@ -42,9 +42,16 @@
 
 ---
 
+## What I did not get to
+* **Login:** Never got around to the admin login portion of the project.
+
+---
+
 ## Problems
 * **.yaml Problems:** Still could not quite figure out the yaml issues and why it was not working
 * **Link to Website:** As of right now the link to the webpage is broken 
+
+---
 
 ## CIS 486 Handoff Guide (Developer Takeover)
 
