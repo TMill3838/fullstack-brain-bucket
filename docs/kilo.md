@@ -2,12 +2,11 @@
 
 ## Quick Links
 
-* **Production App:** [Insert your live GCP Production URL]
-* **Final Release Tag:** [`v1.0-capstone`](https://github.com/TMill3838/fullstack-brain-bucket/releases/tag/v1.0-capstone)
+* **Production App:** [GCP Production]
+* **Final Release Tag:** [`v1.0-capstone`]()
 * **Source Repository:** [TMill3838/fullstack-brain-bucket](https://github.com/TMill3838/fullstack-brain-bucket)
 * **Showcase Gallery (Home):** `/` (`public/hotel.html`)
 * **Curator Admin Portal:** `/admin.html` (`public/admin.html`)
-* **Demo Video / Screenshots:** [Insert link to demo recording or screenshots folder]
 * **Individual Reports:** Solo project developed by Tylan Miller — see commit history, [Closed Issues](https://github.com/TMill3838/fullstack-brain-bucket/issues?q=is%3Aissue+is%3Aclosed), and [Milestones](https://github.com/TMill3838/fullstack-brain-bucket/milestones).
 
 ---
