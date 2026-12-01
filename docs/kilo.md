@@ -11,7 +11,7 @@
 
 ---
 
-## 1. Delivered Capabilities
+## Delivered Capabilities
 
 * **Faction-Neutral Public Showcase (`public/hotel.html`):** Displays the collection in a responsive card grid using a dark Cybertronian metallic theme with dynamic faction badges (Autobot, Decepticon, Maximal, Predacon) and instant client-side faction filtering.
 * **Dedicated Title Image vs. JSON Gallery Separation:** Each figure maintains a single cover/title image (`image`) for its main showcase card while storing an independent array of additional gallery photos (`photos[]`) inside a dedicated per-figure `.json` file (`/public/figures/<title-slug>-<id>.json`).
@@ -24,7 +24,7 @@
 
 ---
 
-## 2. Important Technical Decisions
+## Important Technical Decisions
 
 1. **Hybrid MongoDB + Per-Figure JSON Architecture:** MongoDB (`hotel` database, `items` collection) serves as the primary index for fast querying and CRUD operations, while Node's `fs` module automatically generates and synchronizes a human-readable `.json` file per figure in `public/figures/`. This allows each figure's gallery to be accessed both via the web viewer and as a standalone JSON endpoint.
 2. **Disk-Backed Uploads Over Raw Base64 in JSON:** Rather than bloating `.json` files with multi-megabyte Base64 strings, `admin.html` reads selected files via `FileReader` and `server/mongo.js` decodes and saves them as binary image files in `public/uploads/`, storing clean relative paths (`/uploads/...`) in MongoDB and the figure's `.json` file.
@@ -32,7 +32,7 @@
 
 ---
 
-## 3. What Changed After JULIETT
+## What Changed After JULIETT
 
 * **Separated Title Image from JSON Gallery Photos:** Split the single image upload workflow into independent controls for the card's cover image and the figure's multi-photo JSON gallery.
 * **Added Per-Figure `.json` File Generation & Title Sync:** Implemented `syncFigureJson()` in `server/mongo.js` so creating or renaming a figure automatically generates or renames its `/figures/<slug>-<id>.json` file.
@@ -42,7 +42,11 @@
 
 ---
 
-## 4. CIS 486 Handoff Guide (Developer Takeover)
+## Problems
+* **.yaml Problems:** Still could not quite figure out the yaml issues and why it was not working
+* **Link to Website:** As of right now the link to the webpage is broken 
+
+## CIS 486 Handoff Guide (Developer Takeover)
 
 ### What It Does & Who Uses It
 * **What It Does:** Full-stack web catalog and photo showcase for personal Transformers action figure collections.
