@@ -2,7 +2,7 @@
 
 ## Evidence Links
 * **Commits:** [Main Branch Commit History](https://github.com/TMill3838/fullstack-brain-bucket/commits/main)
-* **Issues & PRs:** [Assigned Issues]() | [Pull Requests](https://github.com/TMill3838/fullstack-brain-bucket/pulls?q=author%3ATMill3838)
+* **Issues & PRs:** [Assigned Issues](https://github.com/TMill3838/fullstack-brain-bucket/issues) | [Pull Requests](https://github.com/TMill3838/fullstack-brain-bucket/pulls?q=author%3ATMill3838)
 * **Project Artifacts:** [`docs/india.md`](https://github.com/TMill3838/fullstack-brain-bucket/blob/main/docs/india.md) | [`docs/juliett.md`](https://github.com/TMill3838/fullstack-brain-bucket/blob/main/docs/juliett.md) | [`docs/kilo.md`](https://github.com/TMill3838/fullstack-brain-bucket/blob/main/docs/kilo.md)
 * **Production:** [Live Production App](https://tylan.barrycumbie.com/)
 
