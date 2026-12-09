@@ -1,4 +1,4 @@
-# Fullstack Web Server Login
+#
 
 
 ### authorship + version
@@ -13,7 +13,7 @@
 | PROD codebase         |        [`main`](https://github.com/TMill3838/fullstack-brain-bucket) |
 |  PROD server          |        [GCP](https://tylan.barrycumbie.com) |
 |  DEV codebase         |        [`dev`](https://github.com/TMill3838/fullstack-brain-bucket/tree/dev) |
-|  DEV server           |        [Render](https://fullstack-brain-bucket.onrender.com/pages/auth.html) |
+|  DEV server           |        [Render](https://fullstack-brain-bucket.onrender.com/) |
 |  docs                 |        [`docs/`](https://github.com/TMill3838/fullstack-brain-bucket/tree/main/docs) |
 |  published docs       |        [GitHub Pages](https://tmill3838.github.io/fullstack-brain-bucket/) |
 |  CI/CD workflow       |        [`deploy.yml`](https://github.com/TMill3838/fullstack-brain-bucket/blob/main/.github/workflows/deploy-main-to-gcp.yml) |
